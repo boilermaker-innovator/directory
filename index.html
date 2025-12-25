@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Good Life TV Interviews - iTabs Directory Entry</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background: linear-gradient(145deg, #f5f5f5 0%, #e8e8e8 50%, #f0f0f0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .itabs-card {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            border: 1px solid #05CE78;
+        }
+        
+        .slideshow-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/10;
+            overflow: hidden;
+            background: #000;
+        }
+        
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+        }
+        
+        .slide.active { opacity: 1; }
+        .slide img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .slide-dots {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+        
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .dot.active {
+            background: #dc2626;
+            transform: scale(1.2);
+        }
+        
+        .itabs-button {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 45px;
+            height: 45px;
+            background: #dc2626;
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 22px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(220, 38, 38, 0.4);
+            border: 3px solid rgba(255,255,255,0.9);
+            z-index: 20;
+            transition: all 0.3s ease;
+        }
+        
+        .itabs-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(220, 38, 38, 0.6);
+        }
+        
+        .content-area {
+            padding: 25px;
+            text-align: center;
+            background: #ffffff;
+        }
+        
+        .demo-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #05CE78, #04a862);
+            color: #fff;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.7em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+        
+        .content-area h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8em;
+            color: #1a1a2e;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+        }
+        
+        .content-area .subtitle {
+            color: #dc2626;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .content-area p {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+        
+        .view-button {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 14px 35px;
+            background: linear-gradient(135deg, #05CE78, #04a862);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(5, 206, 120, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .view-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(5, 206, 120, 0.5);
+        }
+        
+        .itabs-credit {
+            text-align: center;
+            padding: 12px;
+            background: #f8f8f8;
+            border-top: 1px solid #eee;
+            font-size: 0.8em;
+            color: #888;
+        }
+        
+        .itabs-credit a {
+            color: #05CE78;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        /* Popup Styles */
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .popup-content {
+            background: #ffffff;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 420px;
+            max-height: 85vh;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+        }
+        
+        .popup-header {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .popup-header h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            color: #fff;
+            font-size: 1.5em;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+        
+        .popup-header .popup-subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 35px;
+            height: 35px;
+            background: rgba(0,0,0,0.2);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+        
+        .close-btn:hover { background: rgba(0,0,0,0.4); }
+        
+        .popup-body {
+            padding: 0;
+            max-height: 50vh;
+            overflow-y: auto;
+            background: #f9f9f9;
+        }
+        
+        .info-section {
+            padding: 18px 22px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .info-section:last-child { border-bottom: none; }
+        
+        .info-section h4 {
+            font-family: 'Bebas Neue', sans-serif;
+            color: #1a1a2e;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .info-section p {
+            color: #555;
+            font-size: 0.88em;
+            line-height: 1.6;
+        }
+        
+        .info-section ul {
+            color: #555;
+            font-size: 0.88em;
+            line-height: 1.8;
+            padding-left: 20px;
+        }
+        
+        .popup-footer {
+            padding: 18px;
+            background: #ffffff;
+        }
+        
+        .popup-footer a {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #05CE78, #04a862);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.9em;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(5, 206, 120, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .popup-footer a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(5, 206, 120, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+<div class="itabs-card">
+    <div class="slideshow-wrapper">
+        <div class="slide active">
+            <img src="https://images.squarespace-cdn.com/content/v1/5e5423b9a37dc00ee8638a87/1651536843557-NS4DC6FDNHLBFG4UNGFY/Dean+Cain-1.jpeg" alt="Dean Cain Interview">
+        </div>
+        <div class="slide">
+            <img src="https://images.squarespace-cdn.com/content/v1/5e5423b9a37dc00ee8638a87/1692826973798-01WYUYL4YDVIFLTHD5NT/Thumbnails+GLTV+%2887%29.png" alt="First Lady of Kenya">
+        </div>
+        <div class="slide">
+            <img src="https://images.squarespace-cdn.com/content/v1/5e5423b9a37dc00ee8638a87/1583973953225-5UK8EZRY4BOE6JW0KU04/GL_LogoVariation.png" alt="Good Life TV Logo">
+        </div>
+        <div class="slide">
+            <img src="https://images.squarespace-cdn.com/content/v1/5e5423b9a37dc00ee8638a87/1690489703773-4Y5K9CAJ6IVYNMBQEK7U/thumbnail_DSC_0996+%281%29.jpg" alt="Interview moment">
+        </div>
+        
+        <div class="slide-dots">
+            <div class="dot active" onclick="goToSlide(0)"></div>
+            <div class="dot" onclick="goToSlide(1)"></div>
+            <div class="dot" onclick="goToSlide(2)"></div>
+            <div class="dot" onclick="goToSlide(3)"></div>
+        </div>
+        
+        <div class="itabs-button" onclick="openPopup()">i</div>
+    </div>
+    
+    <div class="content-area">
+        <div class="demo-badge">📁 iTabs Demo</div>
+        <h3>Good Life TV Interviews</h3>
+        <div class="subtitle">Interactive Interview Showcase + Generator</div>
+        <p>Multi-card iTabs demo featuring Dean Cain & First Lady of Kenya interviews, with built-in AI-powered iTabs generator</p>
+        <a href="https://boilermaker-innovator.github.io/goodlife-tv-interviews/" class="view-button" target="_blank">🔗 View Demo Page</a>
+    </div>
+    
+    <div class="itabs-credit">
+        Made with ❤️ by <a href="https://itabs.ai" target="_blank">iTabs</a>
+    </div>
+</div>
+
+<!-- Popup -->
+<div class="popup-overlay" id="popup" onclick="if(event.target===this)closePopup()">
+    <div class="popup-content">
+        <div class="popup-header">
+            <button class="close-btn" onclick="closePopup()">×</button>
+            <h2>Good Life TV Interviews</h2>
+            <div class="popup-subtitle">iTabs Demo Directory Entry</div>
+        </div>
+        
+        <div class="popup-body">
+            <div class="info-section">
+                <h4>📺 What's This Demo?</h4>
+                <p>A full showcase page for Good Life TV featuring interactive iTabs cards for their celebrity interviews. Built to demonstrate how iTabs can transform interview content into engaging, swipeable experiences.</p>
+            </div>
+            
+            <div class="info-section">
+                <h4>🌟 Featured Content</h4>
+                <ul>
+                    <li><strong>Dean Cain</strong> - TV's Superman talks faith, family & life beyond the cape</li>
+                    <li><strong>First Lady of Kenya</strong> - Mama Rachel Ruto shares her inspiring story</li>
+                </ul>
+            </div>
+            
+            <div class="info-section">
+                <h4>🛠️ Features Demonstrated</h4>
+                <ul>
+                    <li>Multiple iTabs cards on one page</li>
+                    <li>Auto-rotating image carousels</li>
+                    <li>Detailed popup information panels</li>
+                    <li>Social sharing buttons</li>
+                    <li>Built-in AI-powered iTabs Generator</li>
+                    <li>GoFundMe integration</li>
+                </ul>
+            </div>
+            
+            <div class="info-section">
+                <h4>🔧 Technical Details</h4>
+                <p><strong>Hosted:</strong> GitHub Pages<br>
+                <strong>Repo:</strong> Good-Life-TV-Interviews-Generator<br>
+                <strong>Type:</strong> Standalone HTML (no dependencies)<br>
+                <strong>AI:</strong> Gemini 2.0 Flash integration</p>
+            </div>
+        </div>
+        
+        <div class="popup-footer">
+            <a href="https://boilermaker-innovator.github.io/goodlife-tv-interviews/" target="_blank">View Full Demo →</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+    let interval;
+    
+    function showSlide(n) {
+        slides.forEach(s => s.classList.remove('active'));
+        dots.forEach(d => d.classList.remove('active'));
+        slides[n].classList.add('active');
+        dots[n].classList.add('active');
+        currentSlide = n;
+    }
+    
+    function goToSlide(n) {
+        clearInterval(interval);
+        showSlide(n);
+        startSlideshow();
+    }
+    
+    function startSlideshow() {
+        interval = setInterval(() => {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+        }, 4000);
+    }
+    
+    function openPopup() {
+        document.getElementById('popup').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closePopup() {
+        document.getElementById('popup').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+    
+    startSlideshow();
+</script>
+
+</body>
+</html>
